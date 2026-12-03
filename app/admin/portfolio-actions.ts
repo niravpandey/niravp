@@ -85,11 +85,13 @@ export async function saveSkillCategoryAction(input: {
       .eq("id", input.id);
     if (error) throw new Error(error.message);
     if (count !== 1) throw new Error("The category was not updated.");
+    revalidatePath("/", "layout");
     return;
   }
 
   const { error } = await admin.from("skill_categories").insert(payload);
   if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
 }
 
 export async function saveHomeBlogLimitAction(formData: FormData) {
@@ -269,6 +271,7 @@ export async function saveSkillAction(formData: FormData) {
     if (uploadedPath) await removeAssets([uploadedPath]);
     throw cause;
   }
+  revalidatePath("/", "layout");
 }
 
 export async function saveProjectAction(formData: FormData) {
@@ -338,6 +341,7 @@ export async function saveProjectAction(formData: FormData) {
     if (uploadedPath) await removeAssets([uploadedPath]);
     throw cause;
   }
+  revalidatePath("/", "layout");
 }
 
 export async function deleteSkillAction(skillId: string) {
@@ -359,6 +363,7 @@ export async function deleteSkillAction(skillId: string) {
 
   if (error) throw new Error(error.message);
   if (count !== 1) throw new Error("The skill was not deleted.");
+  revalidatePath("/", "layout");
 }
 
 export async function deleteSkillCategoryAction(categoryId: string) {
@@ -378,6 +383,7 @@ export async function deleteSkillCategoryAction(categoryId: string) {
 
   if (error) throw new Error(error.message);
   if (count !== 1) throw new Error("The category was not deleted.");
+  revalidatePath("/", "layout");
 }
 
 export async function deleteProjectAction(projectId: string) {
@@ -399,6 +405,7 @@ export async function deleteProjectAction(projectId: string) {
 
   if (error) throw new Error(error.message);
   if (count !== 1) throw new Error("The project was not deleted.");
+  revalidatePath("/", "layout");
 }
 
 // Accepts "#rrggbb" from the colour picker; anything else (including blank) means the default white tile.
@@ -454,6 +461,7 @@ export async function saveExperienceAction(formData: FormData) {
     if (uploadedPath) await removeAssets([uploadedPath]);
     throw cause;
   }
+  revalidatePath("/", "layout");
 }
 
 export async function deleteExperienceAction(experienceId: string) {
@@ -466,4 +474,5 @@ export async function deleteExperienceAction(experienceId: string) {
   if (error) throw new Error(error.message);
   if (count !== 1) throw new Error("The experience was not deleted.");
   await removeAssets([experience.logo_path]);
+  revalidatePath("/", "layout");
 }

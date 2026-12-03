@@ -89,7 +89,7 @@ export default async function AdminPage() {
               className="group flex flex-col gap-1 border border-line bg-white/60 p-5 transition-colors hover:border-line hover:bg-white/80"
             >
               <span className="font-medium text-gray-900 transition-colors group-hover:text-blue-900">Resume</span>
-              <span className="text-sm text-gray-500">Upload the public PDF</span>
+              <span className="text-sm text-gray-500">Edit the resume Markdown</span>
             </Link>
 
             <Link
