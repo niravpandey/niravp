@@ -11,6 +11,8 @@ interface BlogCategoryDistributionProps {
   posts: PostTag[];
   selectedCategory: string | null;
   onSelectCategory: (category: string) => void;
+  /** Small version for the side widget: no header, small donut beside the legend. */
+  compact?: boolean;
 }
 
 interface CategoryStat {
@@ -33,7 +35,7 @@ const FULL_ANGLE = 2 * Math.PI;
 // surface so neighbours stay distinct when two adjacent stops are close.
 function categoryColor(index: number, categoryCount: number) {
   const progress = categoryCount <= 1 ? 0 : index / (categoryCount - 1);
-  const stop = `color-mix(in oklab, var(--grad-to) ${(progress * 100).toFixed(1)}%, var(--grad-from))`;
+  const stop = `color-mix(in oklab, var(--accent-2) ${(progress * 100).toFixed(1)}%, var(--accent))`;
 
   return index % 2 === 1 ? `color-mix(in oklab, ${stop} 82%, var(--surface))` : stop;
 }
@@ -89,6 +91,7 @@ export default function BlogCategoryDistribution({
   posts,
   selectedCategory,
   onSelectCategory,
+  compact = false,
 }: BlogCategoryDistributionProps) {
   const [hoveredCategory, setHoveredCategory] = useState<CategoryStat | null>(null);
   const { stats, totalTags } = useMemo(() => buildCategoryStats(posts), [posts]);
@@ -115,17 +118,29 @@ export default function BlogCategoryDistribution({
   });
 
   return (
-    <div className="mt-8 border border-line bg-white p-6">
-      <div className="flex items-center justify-between border-b border-line pb-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Topics & Distribution</h3>
-        <span className="text-xs text-gray-400">
-          {totalTags} total tags across {posts.length} posts
-        </span>
-      </div>
+    <div className={cn("border border-line bg-white", compact ? "p-3" : "mt-8 p-6")}>
+      {!compact && (
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Topics & Distribution</h3>
+          <span className="text-xs text-gray-400">
+            {totalTags} total tags across {posts.length} posts
+          </span>
+        </div>
+      )}
 
-      <div className="mt-6 flex flex-col items-center justify-between gap-8 md:flex-row md:items-start">
+      <div
+        className={cn(
+          "flex justify-between",
+          compact ? "flex-row items-center gap-4" : "mt-6 flex-col items-center gap-8 md:flex-row md:items-start",
+        )}
+      >
         {/* Donut chart */}
-        <div className="relative flex w-full max-w-52 shrink-0 items-center justify-center sm:max-w-56 md:w-56">
+        <div
+          className={cn(
+            "relative flex shrink-0 items-center justify-center",
+            compact ? "w-24" : "w-full max-w-52 sm:max-w-56 md:w-56",
+          )}
+        >
           <svg viewBox="0 0 100 100" className="h-auto w-full overflow-visible" role="img" aria-label="Blog topics distribution">
             <circle
               cx="50"
@@ -169,7 +184,12 @@ export default function BlogCategoryDistribution({
 
           {/* Centre label: hovered or selected category, otherwise the category count */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            {displayedCategory ? (
+            {compact ? (
+              // Too small for the name; the legend highlights it instead.
+              <span className="text-lg font-semibold text-blue-900">
+                {displayedCategory ? displayedCategory.count : stats.length}
+              </span>
+            ) : displayedCategory ? (
               <>
                 <span className="text-xs font-medium uppercase text-gray-400">{displayedCategory.name}</span>
                 <span className="text-xl font-semibold text-gray-900">{pluralize(displayedCategory.count, "post")}</span>
@@ -185,7 +205,7 @@ export default function BlogCategoryDistribution({
         </div>
 
         {/* Legend */}
-        <div className="flex flex-1 flex-wrap gap-2">
+        <div className={cn("flex-1", compact ? "grid min-w-0 grid-cols-2 gap-x-3 gap-y-0.5" : "flex flex-wrap gap-2")}>
           {stats.map((stat) => {
             const isHovered = hoveredCategory?.name === stat.name;
             const isSelected = selectedCategory === stat.name;
@@ -195,18 +215,33 @@ export default function BlogCategoryDistribution({
                 key={stat.name}
                 type="button"
                 onClick={() => onSelectCategory(stat.name)}
+                title={compact ? stat.name : undefined}
                 onMouseEnter={() => setHoveredCategory(stat)}
                 onMouseLeave={() => setHoveredCategory(null)}
                 className={cn(
-                  "flex items-center gap-2 border px-3 py-1.5 text-xs transition-all",
-                  isSelected && "border-blue-900 bg-blue-900 text-white",
-                  !isSelected && isHovered && "border-line bg-gray-900 text-white",
-                  !isSelected && !isHovered && "border-line bg-white text-gray-700 hover:border-line",
+                  "flex min-w-0 items-center gap-2 text-xs transition-all",
+                  // Compact: a plain text list, no boxes; the hovered / selected row is underlined instead.
+                  compact
+                    ? cn(
+                        "py-0.5 text-left",
+                        isSelected || isHovered ? "text-gray-900 underline underline-offset-2" : "text-gray-600",
+                      )
+                    : cn(
+                        "border px-3 py-1.5",
+                        isSelected && "border-blue-900 bg-blue-900 text-white",
+                        !isSelected && isHovered && "border-line bg-gray-900 text-white",
+                        !isSelected && !isHovered && "border-line bg-white text-gray-700 hover:border-line",
+                      ),
                 )}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stat.color }} />
-                <span className="font-medium">{stat.name}</span>
-                <span className={cn("text-[10px]", isSelected || isHovered ? "text-gray-200" : "text-gray-400")}>
+                <span className={cn("font-medium", compact && "truncate")}>{stat.name}</span>
+                <span
+                  className={cn(
+                    "shrink-0 text-[10px]",
+                    !compact && (isSelected || isHovered) ? "text-gray-200" : "text-gray-400",
+                  )}
+                >
                   ({stat.count})
                 </span>
               </button>

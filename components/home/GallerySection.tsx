@@ -91,6 +91,11 @@ export default function GallerySection() {
                     fill
                     className="object-cover [filter:var(--photo-filter)]"
                     sizes="112px"
+                    // Supabase already resizes these thumbnails (THUMBNAIL_TRANSFORM), so skip Next's optimizer,
+                    // and load eagerly: every copy in the strip reuses the same few URLs, and lazy tiles could
+                    // show blank for a moment as the strip slides them into view.
+                    unoptimized
+                    loading="eager"
                   />
                   {image.location && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/45 px-3 text-center text-sm font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">

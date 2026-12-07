@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 // KaTeX first so globals.css can override its sizing.
 import "katex/dist/katex.min.css";
 import "./globals.css";
@@ -12,6 +13,9 @@ import Splash, { splashSeenScript } from "@/components/layout/Splash";
  */
 export const revalidate = 3600;
 
+const body = Source_Sans_3({ subsets: ["latin"], variable: "--font-body" });
+const title = Source_Serif_4({ subsets: ["latin"], variable: "--font-title" });
+
 export const metadata: Metadata = {
   title: "Nirav Pandey",
   description: "Personal site",
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the splash script may add data-splash-seen to <html> before React hydrates.
-    <html lang="en" data-palette="y2k" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" data-palette="palette-1" className={`scroll-smooth ${body.variable} ${title.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: splashSeenScript }} />
       </head>

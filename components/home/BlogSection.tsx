@@ -1,29 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
-import PhosphorIcon from "@/components/ui/PhosphorIcon";
+import FeaturedPostCard from "@/components/blog/FeaturedPostCard";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ViewAllLink from "@/components/ui/ViewAllLink";
 import type { PostSummary } from "@/lib/blog";
 import { formatDate } from "@/lib/utils";
 
 export default function BlogSection({ posts }: { posts: PostSummary[] }) {
+  const [latestPost, ...earlierPosts] = posts;
+
   return (
-    <section className="w-full border-b border-line py-8">
-      <div className="flex items-center justify-between border-b border-line pb-3">
+    <section className="w-full py-8">
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
         <SectionHeading>
           My Writing
         </SectionHeading>
 
-        <Link
-          href="/blog"
-          className="flex items-center gap-1 text-xs font-medium text-mauve-500 transition-colors hover:text-blue-900"
-        >
-          View All
-          <PhosphorIcon name="arrow-right" size={12} />
-        </Link>
+        <ViewAllLink href="/blog">View all</ViewAllLink>
       </div>
 
-      <div className="divide-y divide-line/50">
-        {posts.map((post) => (
+      {/* The newest post (posts come newest first) is featured; the list below holds the ones before it. */}
+      {latestPost && (
+        <div className="mt-4">
+          <FeaturedPostCard post={latestPost} size="small" />
+        </div>
+      )}
+
+      <div className="mt-2 divide-y divide-line/50">
+        {earlierPosts.map((post) => (
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}

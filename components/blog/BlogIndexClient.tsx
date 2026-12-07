@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BlogCategoryDistribution from "@/components/blog/BlogCategoryDistribution";
 import BlogTimeline from "@/components/blog/BlogTimeline";
 import BlogWords from "@/components/blog/BlogWords";
+import FeaturedPostCard from "@/components/blog/FeaturedPostCard";
+import PhosphorIcon from "@/components/ui/PhosphorIcon";
 import type { PostSummary } from "@/lib/blog";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -22,18 +24,27 @@ const TABS: { id: Tab; label: string }[] = [
 type BlogIndexClientProps = {
   posts: PostSummary[];
   wordCounts: Record<string, number>;
+  /** The page's title block, shown left of the stats widget. */
+  header: ReactNode;
 };
 
-export default function BlogIndexClient({ posts, wordCounts }: BlogIndexClientProps) {
+export default function BlogIndexClient({ posts, wordCounts, header }: BlogIndexClientProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("topics");
-  const [chartsVisible, setChartsVisible] = useState(false);
   const [page, setPage] = useState(1);
   const listTopRef = useRef<HTMLDivElement>(null);
 
+  // The newest post is featured at the top; the list below holds the rest ("previous articles").
+  // While a tag filter is on, there is no feature and the list shows every matching post.
+  const latestPost = posts.reduce<PostSummary | null>(
+    (latest, post) => (!latest || post.created_at > latest.created_at ? post : latest),
+    null,
+  );
+  const featuredPost = selectedCategory ? null : latestPost;
+
   const filteredPosts = selectedCategory
     ? posts.filter((post) => post.tags?.includes(selectedCategory))
-    : posts;
+    : posts.filter((post) => post.id !== featuredPost?.id);
   const pageCount = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
   const pagePosts = filteredPosts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
 
@@ -54,51 +65,79 @@ export default function BlogIndexClient({ posts, wordCounts }: BlogIndexClientPr
   }
 
   return (
-    <div className="mt-5">
-      {/* Solid surface behind the tabs and charts so the random walks don't show through them. */}
-      <div className="bg-surface px-3 pt-2 pb-3">
-        {/* Chart tabs, hidden until you pick one or press show */}
-        <div className="flex items-center gap-4 border-b border-line pb-2 font-mono text-xs">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              // Like show/hide: the open tab closes the charts; any other tab opens (or switches to) its chart.
-              onClick={() => {
-                setChartsVisible(!(chartsVisible && activeTab === tab.id));
-                setActiveTab(tab.id);
-              }}
-              aria-expanded={chartsVisible && activeTab === tab.id}
-              className={cn(
-                "transition-colors",
-                chartsVisible && activeTab === tab.id ? "text-blue-900" : "text-gray-400 hover:text-gray-700",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setChartsVisible((visible) => !visible)}
-            aria-expanded={chartsVisible}
-            className="ml-auto text-gray-400 transition-colors hover:text-gray-700"
-          >
-            {chartsVisible ? "hide" : "show"}
-          </button>
-        </div>
+    <div>
+      {/* Page header on the left, a small always-open stats widget on the right (stacked on small screens),
+          so the post list starts right below instead of behind a show/hide panel. */}
+      <div className="grid grid-cols-1 gap-8 border-b border-line pb-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* Wrapped so the server-rendered header is a lone child (React warns about keys otherwise). */}
+        <div className="min-w-0">{header}</div>
 
-        {chartsVisible && (
-          <div className="pt-4">
-            {activeTab === "topics" && (
-              <BlogCategoryDistribution posts={posts} selectedCategory={selectedCategory} onSelectCategory={toggleCategory} />
-            )}
-            {activeTab === "timeline" && <BlogTimeline posts={posts} selectedCategory={selectedCategory} />}
-            {activeTab === "words" && (
-              <BlogWords posts={posts} wordCounts={wordCounts} selectedCategory={selectedCategory} />
-            )}
+        <div className="min-w-0">
+          {/* Chart tabs */}
+          <div className="flex items-center gap-4 border-b border-line pb-2 text-xs" role="tablist">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                onClick={() => setActiveTab(tab.id)}
+                aria-selected={activeTab === tab.id}
+                className={cn(
+                  "transition-colors",
+                  activeTab === tab.id ? "text-gray-900 underline decoration-accent-2 decoration-2 underline-offset-4" : "text-gray-400 hover:text-gray-700",
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-        )}
+
+          {/* All three panels sit in the same grid cell at a fixed height; only the active one is visible, so
+              switching tabs never changes the size. Long panels scroll inside. Hidden panels are inert.
+              grid-cols-1 + min-w-0 keep the column at the widget's width, so a wide chart can't stretch it. */}
+          <div className="grid grid-cols-1 pt-3">
+            {(
+              [
+                [
+                  "topics",
+                  <BlogCategoryDistribution
+                    key="topics"
+                    compact
+                    posts={posts}
+                    selectedCategory={selectedCategory}
+                    onSelectCategory={toggleCategory}
+                  />,
+                ],
+                ["timeline", <BlogTimeline key="timeline" posts={posts} selectedCategory={selectedCategory} />],
+                [
+                  "words",
+                  <BlogWords key="words" posts={posts} wordCounts={wordCounts} selectedCategory={selectedCategory} />,
+                ],
+              ] as const
+            ).map(([id, panel]) => (
+              <div
+                key={id}
+                inert={activeTab !== id}
+                aria-hidden={activeTab !== id}
+                className={cn(
+                  "h-44 min-w-0 overflow-y-auto [grid-area:1/1] [scrollbar-width:thin]",
+                  activeTab !== id && "invisible",
+                )}
+              >
+                {panel}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* Latest article, featured */}
+      {featuredPost && (
+        <div className="mt-8">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Latest</p>
+          <FeaturedPostCard post={featuredPost} onSelectTag={toggleCategory} />
+        </div>
+      )}
 
       {/* Filter status */}
       <div ref={listTopRef} className="mt-8 flex scroll-mt-6 items-center justify-between border-b border-line pb-3">
@@ -108,7 +147,7 @@ export default function BlogIndexClient({ posts, wordCounts }: BlogIndexClientPr
               Showing posts tagged with <span className="font-bold text-blue-900">&quot;{selectedCategory}&quot;</span>
             </>
           ) : (
-            "All Articles"
+            "Previous Articles"
           )}
         </span>
 
@@ -125,7 +164,9 @@ export default function BlogIndexClient({ posts, wordCounts }: BlogIndexClientPr
 
       {/* Post list */}
       {filteredPosts.length === 0 ? (
-        <p className="pt-10 text-sm text-gray-400">No published posts found for this category.</p>
+        <p className="pt-10 text-sm text-gray-400">
+          {selectedCategory ? "No published posts found for this category." : "No earlier posts yet."}
+        </p>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 pt-6">
@@ -146,32 +187,58 @@ type PaginationProps = {
   onChange: (page: number) => void;
 };
 
+/** Page numbers to show: all of them when there are few, otherwise first, last and the current one's neighbours. */
+function pageItems(page: number, pageCount: number): (number | "gap")[] {
+  if (pageCount <= 7) return Array.from({ length: pageCount }, (_, i) => i + 1);
+
+  const shown = new Set([1, pageCount, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pageCount));
+  const sorted = [...shown].sort((a, b) => a - b);
+  return sorted.flatMap((n, i) => (i > 0 && n - sorted[i - 1] > 1 ? ["gap" as const, n] : [n]));
+}
+
+// Standard pager: boxed ← / page numbers / →, same box style as the site's other buttons.
+// The current page is filled with the accent colour; the arrows fade out at either end.
 function Pagination({ page, pageCount, onChange }: PaginationProps) {
-  const buttonClass =
-    "px-2 py-1 text-gray-500 transition-colors hover:text-blue-900 disabled:cursor-default disabled:text-gray-300";
+  const baseClass = "inline-flex h-8 min-w-8 items-center justify-center gap-1 border px-2.5 text-sm transition-colors";
+  const boxClass = cn(
+    baseClass,
+    "border-line bg-surface text-gray-700 hover:border-accent hover:bg-accent hover:text-white disabled:pointer-events-none disabled:opacity-40",
+  );
+  const currentClass = cn(baseClass, "pointer-events-none border-accent bg-accent text-white");
 
   return (
-    <nav aria-label="Blog pages" className="mt-8 flex items-center justify-center gap-4 font-mono text-xs">
-      <button
-        type="button"
-        onClick={() => onChange(page - 1)}
-        disabled={page === 1}
-        aria-label="Previous page"
-        className={buttonClass}
-      >
-        &lt;
+    <nav aria-label="Blog pages" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
+      <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Previous page" className={boxClass}>
+        <PhosphorIcon name="arrow-left" size={14} />
       </button>
-      <span className="text-gray-500" aria-current="page">
-        page {page} of {pageCount}
-      </span>
+
+      {pageItems(page, pageCount).map((item, i) =>
+        item === "gap" ? (
+          <span key={`gap-${i}`} className="px-1 text-sm text-gray-400" aria-hidden>
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            onClick={() => onChange(item)}
+            aria-label={`Page ${item}`}
+            aria-current={item === page ? "page" : undefined}
+            className={item === page ? currentClass : boxClass}
+          >
+            {item}
+          </button>
+        ),
+      )}
+
       <button
         type="button"
         onClick={() => onChange(page + 1)}
         disabled={page === pageCount}
         aria-label="Next page"
-        className={buttonClass}
+        className={boxClass}
       >
-        &gt;
+        <PhosphorIcon name="arrow-right" size={14} />
       </button>
     </nav>
   );

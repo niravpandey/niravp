@@ -23,7 +23,7 @@ export default function BlogWords({ posts, wordCounts, selectedCategory }: BlogW
   const longest = rows[0].words;
 
   return (
-    <div className="border border-line bg-white p-4 font-mono text-xs text-gray-500">
+    <div className="border border-line bg-white p-4 text-xs text-gray-500">
       <p className="text-gray-400">
         <span className="text-blue-900">{total.toLocaleString("en-US")}</span> words ·{" "}
         <span className="text-blue-900">~{Math.max(1, Math.round(total / WORDS_PER_MINUTE))}</span> min of reading ·{" "}
@@ -39,12 +39,12 @@ export default function BlogWords({ posts, wordCounts, selectedCategory }: BlogW
               href={`/blog/${post.slug}`}
               className={cn("group flex items-center gap-3 transition-opacity", dimmed && "opacity-30")}
             >
-              <span className="w-40 shrink-0 truncate transition-colors group-hover:text-blue-900 sm:w-56">
+              <span className="w-36 shrink-0 truncate transition-colors group-hover:text-blue-900">
                 {post.title}
               </span>
               <span className="h-1.5 flex-1 bg-gray-100">
                 <span
-                  className="block h-full bg-blue-900/70 transition-colors group-hover:bg-blue-900"
+                  className="block h-full bg-accent-2/60 transition-colors group-hover:bg-accent-2"
                   style={{ width: `${(words / longest) * 100}%` }}
                 />
               </span>

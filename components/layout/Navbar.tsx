@@ -4,6 +4,7 @@ import MobileMenu from "@/components/layout/MobileMenu";
 import { getSearchablePosts } from "@/lib/blog";
 
 const NAV_LINKS = [
+  { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Blog" },
   { href: "/notes", label: "Notes" },
   { href: "/design", label: "Design" },

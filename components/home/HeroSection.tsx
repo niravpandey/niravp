@@ -9,14 +9,18 @@ const SOCIAL_LINKS = [
   { label: "GitHub", href: "https://github.com/niravpandey", icon: getAssetUrl("icons/GitHub.png") },
 ];
 
-// Small boxed buttons in a row, so the links read as a block instead of a long list. They turn green
-// (the palette's line colour) on hover.
+// Small boxed buttons in a row, so the links read as a block instead of a long list. They fill with
+// the accent colour on hover.
 const linkClass =
-  "relative flex items-center gap-2 overflow-hidden border border-line bg-surface px-3 py-1.5 text-sm transition-colors hover:bg-line hover:text-white";
+  "relative flex items-center gap-2 overflow-hidden border border-line bg-surface px-3 py-1.5 text-sm transition-colors hover:border-accent hover:bg-accent hover:text-white";
 
 export default function HeroSection({ headshots }: { headshots: string[] }) {
   return (
-    <div className="flex w-full flex-col flex-wrap items-start gap-6 border-b border-line pb-5 sm:flex-row">
+    // The column shrinks to the photo + name row; the letter below is sized to match it (w-0 min-w-full keeps
+    // the letter's long lines from widening the column).
+    <div className="w-full">
+      <div className="flex w-full flex-col items-start gap-6 sm:w-fit">
+      <div className="flex flex-col items-start gap-6 sm:flex-row">
       <HeadshotRotator urls={headshots} />
 
       <div className="shrink-0">
@@ -37,8 +41,8 @@ export default function HeroSection({ headshots }: { headshots: string[] }) {
           {SOCIAL_LINKS.map(({ label, href, icon }) => (
             <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={`group ${linkClass}`}>
               <Image src={icon} width={16} height={16} alt="" className="h-4 w-4" />
-              {/* On hover, a green cover slides over the logo with an arrow. */}
-              <span className="absolute inset-0 flex translate-y-full items-center justify-center bg-line text-white transition-transform duration-200 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none">
+              {/* On hover, an accent-coloured cover slides over the logo with an arrow. */}
+              <span className="absolute inset-0 flex translate-y-full items-center justify-center bg-accent text-white transition-transform duration-200 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none">
                 <PhosphorIcon name="arrow-up-right" size={16} />
               </span>
             </a>
@@ -46,8 +50,10 @@ export default function HeroSection({ headshots }: { headshots: string[] }) {
         </div>
       </div>
 
-      {/* A short letter to the reader, in its own small box. */}
-      <div className="group/letter relative w-full self-start overflow-hidden border border-line bg-letter px-4 py-3 text-sm leading-6 text-gray-700 md:w-auto md:min-w-0 md:flex-1">
+      </div>
+
+      {/* A short letter to the reader, below the photo and name, exactly as wide as that row. */}
+      <div className="group/letter relative w-full overflow-hidden border border-line bg-letter px-4 py-3 text-sm leading-6 text-gray-700 sm:w-0 sm:min-w-full">
         {/* Kathmandu skyline (public/kathmandu_skyline.svg, used as a mask so its colour comes from --skyline).
             It fades in, small, in the bottom-right corner while "Kathmandu, Nepal" is hovered. */}
         <div
@@ -69,6 +75,7 @@ export default function HeroSection({ headshots }: { headshots: string[] }) {
         </p>
         <p className="relative mt-2">This is where I write about things that interest me and document my projects.</p>
         <p className="relative mt-2 text-mauve-500">Nirav Pandey · 09/04/26</p>
+      </div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes } from "react";
  * Renders a ```mermaid code block as a diagram, styled from the site palette (globals.css tokens),
  * so it follows whichever palette is active: surface boxes, `--line` borders at `--line-width`,
  * ink text and arrows, `--heading` for titles, letter-yellow groups. Text uses the surrounding
- * font (Computer Modern in notes, Verdana on the blog).
+ * font (Computer Modern in notes, Source Sans on the blog).
  *
  * Mermaid is ~1MB, so it's only loaded on pages that have a diagram. Until it's ready, or if the
  * diagram has a syntax error, the source is shown as a code block instead.

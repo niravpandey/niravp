@@ -36,7 +36,7 @@ export default function RandomWalkCaption() {
   return (
     <div
       className={cn(
-        "hidden flex-col items-center gap-2 pb-8 font-mono text-xs transition-opacity ease-in-out md:flex motion-reduce:hidden",
+        "hidden flex-col items-center gap-2 pb-8 text-xs transition-opacity ease-in-out md:flex motion-reduce:hidden",
         visible ? "opacity-100 duration-2000" : "opacity-0 duration-700",
       )}
       style={{ color: LINE_COLOR_VAR }}

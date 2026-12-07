@@ -7,15 +7,15 @@ export default function ExperienceSection({ experiences }: { experiences: Experi
   if (experiences.length === 0) return null;
 
   return (
-    <section className="w-full border-b border-line py-8">
+    <section className="w-full py-8">
       <SectionHeading>Experience</SectionHeading>
 
-      <div className="mt-5 grid gap-4">
+      <div className="mt-5 divide-y divide-line/50">
         {experiences.map((experience) => {
           const meta = [experience.organization, experience.subtitle].filter(Boolean).join(" · ");
 
           return (
-            <article key={experience.id} className="flex items-start gap-3">
+            <article key={experience.id} className="flex items-start gap-3 py-3 first:pt-0 sm:gap-4">
               {/* Same-size tile for every logo; its colour is set per experience in admin so each logo sits on a matching background. */}
               <div
                 className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white p-1"
@@ -28,21 +28,23 @@ export default function ExperienceSection({ experiences }: { experiences: Experi
                 )}
               </div>
 
+              {/* Role, organisation and description in one column... */}
               <div className="min-w-0 flex-1">
-                {/* Role, organisation and dates share one line; the description is the second. */}
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <h3 className="text-sm text-gray-900">
-                    <span className="font-medium">{experience.title}</span>
-                    {meta && <span className="text-mauve-500"> · {meta}</span>}
-                  </h3>
-                  {experience.date_range && (
-                    <p className="shrink-0 text-xs uppercase tracking-wide text-gray-400">{experience.date_range}</p>
-                  )}
-                </div>
+                <h3 className="text-sm text-gray-900">
+                  <span className="font-medium">{experience.title}</span>
+                  {meta && <span className="text-mauve-500"> · {meta}</span>}
+                </h3>
                 {experience.description && (
                   <p className="mt-0.5 text-sm leading-6 text-gray-600">{experience.description}</p>
                 )}
               </div>
+
+              {/* ...and the dates in their own fixed column on the right, so text never runs underneath them. */}
+              {experience.date_range && (
+                <p className="w-20 shrink-0 pt-0.5 text-right text-xs uppercase tracking-wide text-gray-400">
+                  {experience.date_range}
+                </p>
+              )}
             </article>
           );
         })}

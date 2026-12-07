@@ -35,8 +35,155 @@
   --skyline: #b8912e;
 }
 
-/* Default: early-2000s web, toned down. Pale blue-gray page, muted link blue, brick red, sage lines, steel-blue bar. */
+/* Default: palette-1. Found with the palette generator (archive/palette-generator): cool near-white page,
+   slate-grey navbar and titles, ocean-blue links and a lighter sky-blue highlight. */
 :root,
+[data-palette="palette-1"] {
+  color-scheme: light;
+  --paper: #f6fbfd; /* Page */
+  --surface: #ffffff;
+  --ink: #141c20;
+  --heading: #373f44; /* Titles */
+  --accent: #287ca4; /* Links */
+  --accent-2: #488cc4; /* Highlight */
+  --line: #d2e1e9; /* Lines */
+  --letter: #eaf6fd; /* Box */
+  --grad-from: #4f595e;
+  --grad-to: #3f494e; /* Navbar */
+  --walk: #287ca4;
+  --skyline: #74a8c5;
+  --heading-glow: none;
+  --grad-angle: to bottom;
+  --walk-opacity: 0.3;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+}
+
+/* Lagoon. Faint mint-white page, deep teal navbar and titles, teal links and buttons (--accent), and
+   tangerine (--accent-2) for highlights: chart marks, the active tab, link hover underlines, the notes graph. */
+[data-palette="lagoon"] {
+  color-scheme: light;
+  --paper: #f5f8f7;
+  --surface: #ffffff;
+  --ink: #18201f;
+  --accent: #0b7a75;
+  --accent-2: #f0801f;
+  --line: #d3e2df;
+  --heading: #0f3d3e;
+  --heading-glow: none;
+  /* Deep teal bar, a touch lighter at the top. */
+  --grad-from: #175a5a;
+  --grad-to: #0f3d3e;
+  --grad-angle: to bottom;
+  --walk: #0b7a75;
+  --walk-opacity: 0.3;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+  --letter: #e6f2f0;
+  --skyline: #0b7a75;
+}
+
+/* Signal: Swiss-poster style: white page, black text, grays and a flat black navbar, with one bold
+   signal-red accent for links, hovers, current states and small highlights. */
+[data-palette="signal"] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --ink: #111111;
+  --accent: #e1251b;
+  --accent-2: #6b6b6b;
+  --line: #e5e5e5;
+  --heading: #111111;
+  --heading-glow: none;
+  /* Flat black bar. */
+  --grad-from: #111111;
+  --grad-to: #111111;
+  --grad-angle: to bottom;
+  --walk: #111111;
+  --walk-opacity: 0.3;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+  --letter: #f5f5f5;
+  --skyline: #999999;
+}
+
+/* Mono: monotone (white page, near-black text, grays, glossy black navbar) with a cobalt accent. */
+[data-palette="mono"] {
+  color-scheme: light;
+  --paper: #fafafa;
+  --surface: #ffffff;
+  --ink: #1a1a1a;
+  --accent: #2f4fd6;
+  --accent-2: #6b6b6b;
+  --line: #dddddd;
+  --heading: #111111;
+  --heading-glow: none;
+  /* Glossy black chrome bar, lighter at the top like an old Windows/Aqua toolbar. */
+  --grad-from: #4a4a4a;
+  --grad-to: #0d0d0d;
+  --grad-angle: to bottom;
+  --walk: #1a1a1a;
+  --walk-opacity: 0.3;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+  --letter: #f3f3f3;
+  --skyline: #999999;
+}
+
+/* Harbour: cool off-white page, near-black ink, cobalt links and highlights, teal for secondary details,
+   deep navy titles and a glossy navy navbar. */
+[data-palette="harbour"] {
+  color-scheme: light;
+  --paper: #f4f6fa;
+  --surface: #ffffff;
+  --ink: #161a24;
+  --accent: #2f4fd6;
+  --accent-2: #12806e;
+  --line: #d8dde8;
+  --heading: #141c3a;
+  --heading-glow: none;
+  /* Glossy navy bar, lighter at the top like an old Windows/Aqua toolbar. */
+  --grad-from: #33478f;
+  --grad-to: #141c3a;
+  --grad-angle: to bottom;
+  --walk: #2f4fd6;
+  --walk-opacity: 0.3;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+  --letter: #eef2fb;
+  --skyline: #2f4fd6;
+}
+
+/* Plain: white page, black text, black links, light gray hairlines, glossy black navbar. */
+[data-palette="plain"] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --ink: #1a1a1a;
+  --accent: #111111;
+  --accent-2: #666666;
+  --line: #dddddd;
+  --heading: #111111;
+  --heading-glow: none;
+  /* Glossy black chrome bar, lighter at the top like an old Windows/Aqua toolbar. */
+  --grad-from: #555555;
+  --grad-to: #0d0d0d;
+  --grad-angle: to bottom;
+  --walk: #1a1a1a;
+  --walk-opacity: 0.35;
+  --line-width: 1px;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+  --letter: #f6f6f6;
+  --skyline: #999999;
+}
+
+/* Previous default: early-2000s web, toned down. Pale blue-gray page, muted link blue, brick red, sage lines, steel-blue bar. */
 [data-palette="y2k"] {
   color-scheme: light;
   --paper: #e9eff5;
@@ -140,9 +287,9 @@
 }
 
 @theme inline {
-  /* Early-2000s system fonts: Verdana body, Palatino titles, Courier New mono. */
-  --font-sans: Verdana, Geneva, Tahoma, sans-serif;
-  --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  /* Source Sans 3 body, Source Serif 4 titles (next/font in app/layout.tsx; `font-serif` is the title token). */
+  --font-sans: var(--font-body), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-title), Georgia, serif;
   --font-mono: "Courier New", Courier, monospace;
   /* Computer Modern for notes. KaTeX_Main is CM and already loaded by katex.min.css, so text matches the maths. */
   --font-cm: "KaTeX_Main", "CMU Serif", "Latin Modern Roman", "Computer Modern", serif;
@@ -381,6 +528,11 @@ html svg[id^="mermaid-"] foreignObject div[style*="display: flex"],
 html #katex-temp div[style*="display: flex"] {
   display: block !important;
   text-align: center;
+}
+
+/* Selected text picks up the accent colour. */
+::selection {
+  background-color: color-mix(in oklab, var(--accent-2) 30%, transparent);
 }
 
 /* Glowing titles. Unlayered so it applies alongside the `text-heading` color utility. */

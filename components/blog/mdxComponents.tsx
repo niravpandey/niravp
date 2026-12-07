@@ -25,7 +25,7 @@ export const mdxComponents = {
   a: ({ className, ...props }: ComponentPropsWithoutRef<"a">) => (
     <a
       className={cn(
-        "font-medium text-blue-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-blue-900",
+        "font-medium text-blue-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-accent-2",
         className,
       )}
       {...props}

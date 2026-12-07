@@ -83,7 +83,7 @@ export default async function NotePage(props: PageProps<"/notes/[slug]">) {
                 {previous && (
                   <Link href={`/notes/${previous.slug}`} className="group block">
                     <span className="text-gray-500">Previous</span>
-                    <span className="block text-blue-900 underline decoration-gray-300 underline-offset-4 group-hover:decoration-blue-900">
+                    <span className="block text-blue-900 underline decoration-gray-300 underline-offset-4 group-hover:decoration-accent-2">
                       {previous.title}
                     </span>
                   </Link>
@@ -93,7 +93,7 @@ export default async function NotePage(props: PageProps<"/notes/[slug]">) {
                 {next && (
                   <Link href={`/notes/${next.slug}`} className="group block">
                     <span className="text-gray-500">Next</span>
-                    <span className="block text-blue-900 underline decoration-gray-300 underline-offset-4 group-hover:decoration-blue-900">
+                    <span className="block text-blue-900 underline decoration-gray-300 underline-offset-4 group-hover:decoration-accent-2">
                       {next.title}
                     </span>
                   </Link>

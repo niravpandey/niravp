@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "3mb" },
   },
   images: {
+    // Uploads get unique file names (timestamps / UUIDs), so an optimized copy never goes stale: cache it for
+    // 31 days instead of the 4-hour default. Fewer re-optimizations means faster images and far fewer
+    // transformations counted against the host's image-optimization quota.
+    minimumCacheTTL: 2678400,
     // Public Supabase storage buckets, plus Supabase's image-transform endpoint used by the gallery.
     remotePatterns: [
       { protocol: "https", hostname: SUPABASE_HOST, pathname: "/storage/v1/object/public/Assets/**" },

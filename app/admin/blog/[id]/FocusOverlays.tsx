@@ -42,7 +42,7 @@ export default function FocusOverlays({
             </div>
             <h2 className="mt-5 text-3xl font-semibold text-gray-900">Break time</h2>
             <p className="mt-2 text-sm text-gray-500">Step away for a minute. The next session will be ready when this ends.</p>
-            <p className="mt-5 font-mono text-5xl text-blue-900">{formatPomodoroTime(breakSeconds)}</p>
+            <p className="mt-5 text-5xl tabular-nums text-blue-900">{formatPomodoroTime(breakSeconds)}</p>
             <button
               type="button"
               onClick={onSkipBreak}

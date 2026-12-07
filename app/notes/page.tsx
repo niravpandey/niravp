@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
+import NotesGraph, { type GraphSubject } from "@/components/notes/NotesGraph";
 import { getPublishedNotes, groupNotes } from "@/lib/notes";
 
 export const metadata: Metadata = {
@@ -14,13 +15,23 @@ function anchorId(name: string) {
 
 export default async function NotesIndexPage() {
   const subjects = groupNotes(await getPublishedNotes());
+  // Only names, slugs and titles go to the graph (a client component).
+  const graphSubjects: GraphSubject[] = subjects.map((subject) => ({
+    name: subject.name,
+    topics: subject.topics.map((topic) => ({
+      name: topic.name,
+      notes: topic.notes.map(({ id, slug, title }) => ({ id, slug, title })),
+    })),
+  }));
 
   return (
     <div className="flex flex-1 flex-col font-sans">
       <main className="flex flex-1 flex-col items-center px-4 py-16 sm:px-8 sm:py-24 lg:px-16">
-        <div className="mx-auto w-full max-w-3xl">
-          {/* The page header, written as a dictionary entry for "notes", like the blog's. */}
-          <header className="border-b border-line pb-8">
+        <div className="mx-auto w-full max-w-4xl">
+          {/* The page header, written as a dictionary entry for "notes", like the blog's, with a small graph of
+              subject → topic → note beside it (stacked on small screens). */}
+          <div className="grid grid-cols-1 gap-8 border-b border-line pb-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <header>
             <h1 className="font-serif text-4xl font-heading leading-none tracking-heading text-heading sm:text-5xl">notes</h1>
             <p className="mt-3 text-gray-600">
               <span className="font-serif italic">noun, plural</span>
@@ -32,6 +43,8 @@ export default async function NotesIndexPage() {
               <p>pieces of paper money</p>
             </div>
           </header>
+          {subjects.length > 0 && <NotesGraph subjects={graphSubjects} />}
+          </div>
 
           {subjects.length === 0 ? (
             <p className="mt-10 text-sm text-gray-500">No notes yet.</p>
@@ -74,7 +87,7 @@ export default async function NotesIndexPage() {
                                 <div className="min-w-0">
                                   <Link
                                     href={`/notes/${note.slug}`}
-                                    className="text-blue-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-blue-900"
+                                    className="text-blue-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-accent-2"
                                   >
                                     {note.title}
                                   </Link>

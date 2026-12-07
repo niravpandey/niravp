@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import BlogCoverImage from "@/components/blog/BlogCoverImage";
 import { mdxComponents, mdxOptions } from "@/components/blog/mdxComponents";
 import Footer from "@/components/layout/Footer";
-import PhosphorIcon from "@/components/ui/PhosphorIcon";
 import { getPublishedPost, getPublishedPosts } from "@/lib/blog";
 import { getAuthorProfile } from "@/lib/site-settings";
 import { formatDate } from "@/lib/utils";
@@ -47,12 +45,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     <div className="flex flex-1 flex-col font-sans">
       <main className="flex flex-1 flex-col items-center px-4 py-8 sm:px-8 sm:py-24 lg:px-16">
         <article className="mx-auto w-full max-w-4xl">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-gray-800">
-            <PhosphorIcon name="arrow-left" size={16} />
-            <span>my blog</span>
-          </Link>
-
-          <header className="mt-6 border-b border-line pb-8 text-center sm:mt-8 sm:pb-10">
+          <header className="border-b border-line pb-8 text-center sm:pb-10">
             <p className="text-xs text-gray-400">{formatDate(post.created_at, "long")}</p>
             <h1 className="mx-auto mt-4 max-w-3xl font-serif text-3xl font-heading tracking-heading leading-tight text-heading sm:text-5xl">{post.title}</h1>
             {post.description && <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600">{post.description}</p>}

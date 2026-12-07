@@ -100,7 +100,7 @@ export default function BlogTimeline({ posts, selectedCategory }: BlogTimelinePr
   const spanDays = lastDay - firstDay + 1;
 
   return (
-    <div className="border border-line bg-white p-4 font-mono text-xs text-gray-500">
+    <div className="border border-line bg-white p-4 text-xs text-gray-500">
       <div ref={scrollerRef} className="overflow-x-auto pb-2 [scrollbar-width:thin]">
         <div className="mx-auto w-max">
           <div className="grid auto-cols-[10px] grid-flow-col gap-0.5 pb-1 text-[10px] text-gray-400">
@@ -122,7 +122,7 @@ export default function BlogTimeline({ posts, selectedCategory }: BlogTimelinePr
               const isToday = day === today;
               if (!post) {
                 return isToday ? (
-                  <span key={day} title="Today" className={cn(cell, "bg-emerald-500")} />
+                  <span key={day} title="Today" className={cn(cell, "bg-ink")} />
                 ) : (
                   <span key={day} className={cn(cell, "bg-gray-100")} />
                 );
@@ -140,9 +140,9 @@ export default function BlogTimeline({ posts, selectedCategory }: BlogTimelinePr
                   onBlur={() => setHoveredId(null)}
                   className={cn(
                     cell,
-                    "bg-blue-900 transition-[opacity,box-shadow]",
+                    "bg-accent-2 transition-[opacity,box-shadow]",
                     hoveredId === post.id && "ring-2 ring-blue-300",
-                    isToday && "ring-2 ring-emerald-500",
+                    isToday && "ring-2 ring-ink",
                     dimmed && "opacity-30",
                   )}
                 />
@@ -164,7 +164,7 @@ export default function BlogTimeline({ posts, selectedCategory }: BlogTimelinePr
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {dated.length} post{dated.length === 1 ? "" : "s"} across {spanDays} day{spanDays === 1 ? "" : "s"} ·
-          <span className="inline-block size-2.5 rounded-[1px] bg-emerald-500" /> today
+          <span className="inline-block size-2.5 rounded-[1px] bg-ink" /> today
         </span>
       </div>
     </div>
